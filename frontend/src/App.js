@@ -9,6 +9,7 @@ import CaseSystem from './CaseSystem';
 const API_BASE_URL = 'http://43.139.194.125/api';
 
 const BIZ_TYPES = ['留学', '培训', '培训+留学'];
+const ALL_BIZ_TYPES_OPTION = '全部业务类型';
 const GROUPS = ['小学', '初中', '高中', '大学', '成人'];
 const ALL_GROUPS_OPTION = '全部群体';
 const TRAINING_PROJECTS = ['低龄', '雅思', '其他'];
@@ -18,7 +19,7 @@ const LEGACY_GROUP_MAP = {
   '高中/大学生': '高中',
   '成人客户': '成人'
 };
-const SOURCES = ['美团', '小红书', '抖音', '广告宣传-自动上门', '渠道推荐', '老客户推荐', '活动推广', 'Wilson老板', '内部员工', '高德/百度地图', '公众号/扫一扫/视频号'];
+const SOURCES = ['美团', '小红书', '抖音', 'AI搜索', '广告宣传-自动上门', '渠道推荐', '老客户推荐', '活动推广', 'Wilson老板', '内部员工', '高德/百度地图', '公众号/扫一扫/视频号'];
 const ADVISORS = ['Dora', 'VIP', 'Avril'];
 const CAMPUSES = ['佳兆业', '金山湖'];
 
@@ -230,6 +231,7 @@ function CRMSystem() {
   const [filterMonth, setFilterMonth] = useState(new Date().toISOString().slice(0, 7));
   const [filterAdvisor, setFilterAdvisor] = useState('全部顾问');
   const [filterSource, setFilterSource] = useState('全部来源');
+  const [filterBizType, setFilterBizType] = useState(ALL_BIZ_TYPES_OPTION);
   const [filterGroup, setFilterGroup] = useState('全部群体');
   const [filterTrainingProject, setFilterTrainingProject] = useState(ALL_TRAINING_PROJECTS_OPTION);
   const [filterCampus, setFilterCampus] = useState('全部校区');
@@ -269,18 +271,19 @@ function CRMSystem() {
       const matchMonth = item.date.startsWith(filterMonth);
       const matchAdvisor = filterAdvisor === '全部顾问' || item.advisor === filterAdvisor;
       const matchSource = filterSource === '全部来源' || item.source === filterSource;
+      const matchBizType = filterBizType === ALL_BIZ_TYPES_OPTION || item.bizType === filterBizType;
       const itemGroup = normalizeGroupName(item.group_name);
       const matchGroup = filterGroup === '全部群体' || itemGroup === filterGroup;
       const matchTrainingProject = filterTrainingProject === ALL_TRAINING_PROJECTS_OPTION || item.training_project === filterTrainingProject;
       const matchCampus = filterCampus === '全部校区' || item.campus === filterCampus;
       const matchSearch = (item.name || "").includes(searchTerm);
-      return matchMonth && matchAdvisor && matchSource && matchGroup && matchTrainingProject && matchCampus && matchSearch;
+      return matchMonth && matchAdvisor && matchSource && matchBizType && matchGroup && matchTrainingProject && matchCampus && matchSearch;
     }).sort((a, b) => {
       if (a.date < b.date) return -1;
       if (a.date > b.date) return 1;
       return 0;
     });
-  }, [db, filterMonth, filterAdvisor, filterSource, filterGroup, filterTrainingProject, filterCampus, searchTerm]);
+  }, [db, filterMonth, filterAdvisor, filterSource, filterBizType, filterGroup, filterTrainingProject, filterCampus, searchTerm]);
 
   const dashboardData = useMemo(() => {
     return db.filter(item => item.date >= startDate && item.date <= endDate && item.isSigned !== '是');
@@ -468,6 +471,7 @@ function CRMSystem() {
   const resetFilters = () => {
     setFilterAdvisor('全部顾问');
     setFilterSource('全部来源');
+    setFilterBizType(ALL_BIZ_TYPES_OPTION);
     setFilterGroup('全部群体');
     setFilterTrainingProject(ALL_TRAINING_PROJECTS_OPTION);
     setFilterCampus('全部校区');
@@ -696,7 +700,7 @@ function CRMSystem() {
                             );
                           })}
                           <tr className="bg-yellow-300">
-                            <td className="border border-gray-400 px-3 py-2 font-black">📊 来源小计</td>
+                            <td className="border border-gray-400 px-3 py-2 font-black whitespace-nowrap">来源小计</td>
                             {SOURCES.map(source => {
                               const sourceTotal = CAMPUSES.reduce((sum, campus) => 
                                 sum + (resourceStats.sourceCampusData[source]?.[campus] || 0), 0);
@@ -747,6 +751,15 @@ function CRMSystem() {
                   >
                     <option value="全部来源">全部来源</option>
                     {SOURCES.map(s => <option key={s} value={s}>{s}</option>)}
+                  </select>
+                  <select
+                    aria-label="业务类型筛选"
+                    value={filterBizType}
+                    onChange={e => setFilterBizType(e.target.value)}
+                    className="bg-gray-50 border-none rounded-xl px-4 py-2.5 font-bold outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    <option value={ALL_BIZ_TYPES_OPTION}>{ALL_BIZ_TYPES_OPTION}</option>
+                    {BIZ_TYPES.map(type => <option key={type} value={type}>{type}</option>)}
                   </select>
                   <select
                     value={filterGroup}
