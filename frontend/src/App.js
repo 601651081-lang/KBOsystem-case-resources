@@ -677,9 +677,9 @@ function CRMSystem() {
                     <div className="overflow-x-auto">
                       <table className="w-full text-sm border-collapse">
                         <thead>
-                          <tr className="bg-gray-100">
+                          <tr className="bg-gray-100 whitespace-nowrap">
                             <th className="border border-gray-400 px-3 py-2 text-center font-bold">招生来源</th>
-                            {SOURCES.map(s => <th key={s} className="border border-gray-400 px-3 py-2 text-center font-bold">{s}</th>)}
+                            {SOURCES.map(s => <th key={s} className="border border-gray-400 px-3 py-2 text-center font-bold">{s === '高德/百度地图' ? '地图' : s}</th>)}
                             <th className="border border-gray-400 px-3 py-2 text-center font-bold bg-yellow-100">总计</th>
                           </tr>
                         </thead>

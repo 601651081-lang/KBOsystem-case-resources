@@ -83,3 +83,22 @@ test('客资录入可选择并提交AI搜索来源', async () => {
   await act(async () => { fireEvent.submit(form); });
   expect(axios.post).toHaveBeenCalledWith(expect.stringContaining('/crm'), expect.objectContaining({ source: 'AI搜索', bizType: '培训' }), expect.any(Object));
 });
+
+test('资源看板显示地图，历史高德/百度地图客资仍计入各校区和小计', async () => {
+  axios.get.mockResolvedValue({ data: { data: [
+    lead(7, '培训', '高德/百度地图', '佳兆业'),
+    lead(8, '留学', '高德/百度地图', '金山湖')
+  ] } });
+  render(<App />);
+  await screen.findByText('共 2 条记录');
+  fireEvent.click(screen.getByRole('button', { name: /资源看板/ }));
+  const sourceTable = screen.getAllByRole('table').find(table => within(table).queryByRole('columnheader', { name: '招生来源' }));
+  const headers = within(sourceTable).getAllByRole('columnheader').map(el => el.textContent);
+  expect(headers).toContain('地图');
+  expect(headers).not.toContain('高德/百度地图');
+  const mapIndex = headers.indexOf('地图');
+  const rows = within(sourceTable).getAllByRole('row');
+  expect(within(rows[1]).getAllByRole('cell')[mapIndex]).toHaveTextContent(/^1$/);
+  expect(within(rows[2]).getAllByRole('cell')[mapIndex]).toHaveTextContent(/^1$/);
+  expect(within(rows[3]).getAllByRole('cell')[mapIndex]).toHaveTextContent(/^2$/);
+});
